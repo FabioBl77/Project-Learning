@@ -18,6 +18,7 @@ import org.springframework.stereotype.Component;
 
 import com.libreria.techbook.model.Challange;
 import com.libreria.techbook.model.LibreriaUser;
+import com.libreria.techbook.model.Moderatore;
 import com.libreria.techbook.model.Prodotto;
 import com.libreria.techbook.model.Storico;
 import com.libreria.techbook.model.User;
@@ -64,6 +65,46 @@ public class ProdottoJDBCTemp {
                         listaProd.add(prodotto);
                     }
                     return listaProd;
+                }
+            });
+        } catch (Exception e) {
+            // Gestione dell'errore
+            return new ArrayList<>();
+        }
+    }
+
+   
+    
+    /**
+     * Ritorna una lista di oggetti Moderatore contenenti i dati presenti
+     * nella tabella "moderatore" del database.
+     * La lista contiene oggetti di tipo Moderatore, ciascuno dei quali
+     * rappresenta un libro con i propri attributi: id, userMod, titoloMod,
+     * genereMod, autoreMod e copertinaMod.
+     * Se si verifica un errore durante l'esecuzione della query, viene
+     * ritornata una lista vuota.
+     * @return lista di oggetti Moderatore
+     */
+    public ArrayList<Moderatore> ritornaTabModeratore() {
+        try {
+            String query = "SELECT * FROM moderatore";
+            return jdbcTemplateObject.query(query, new ResultSetExtractor<ArrayList<Moderatore>>() {
+                @Override
+                public ArrayList<Moderatore> extractData(ResultSet rs) throws SQLException {
+                    ArrayList<Moderatore> listaModeratore = new ArrayList<>();
+                    while (rs.next()) {
+                        Moderatore moderatore = new Moderatore();
+                        moderatore.setId(rs.getInt("id"));
+                        moderatore.setUserMod(rs.getString("user_mod"));
+                        moderatore.setTitoloMod(rs.getString("titolo_mod"));
+                        moderatore.setGenereMod(rs.getString("genere_mod"));
+                        moderatore.setAutoreMod(rs.getString("autore_mod"));
+                        moderatore.setCopertinaMod(rs.getString("copertina_mod"));
+                        
+                      
+                        listaModeratore.add(moderatore);
+                    }
+                    return listaModeratore;
                 }
             });
         } catch (Exception e) {
@@ -232,6 +273,48 @@ public class ProdottoJDBCTemp {
     }
 
     /**
+     * Crea una nuova tabella chiamata "moderatore" nel database 
+     * se essa non esiste gia. La tabella ha 6 colonne: 
+     * id, user_mod, titolo_mod, genere_mod, autore_mod, copertina_mod.
+     * La tabella e' utilizzata per contenere le richieste di moderazione dei libri.
+     * 
+     * @author Alessandro Bugatti
+     */
+    public void creaNuovaTabModeratore() {
+  
+
+    	// Query SQL per verificare se la tabella esiste
+        String checkTableQuery = "SHOW TABLES LIKE 'moderatore'";
+     	
+     	
+        // Query SQL per creare una nuova tabella
+        String query = "CREATE TABLE moderatore (" +
+                "id INT AUTO_INCREMENT PRIMARY KEY," +
+                "user_mod VARCHAR(50) NOT NULL UNIQUE," +
+                "titolo_mod VARCHAR(50)," +
+                "genere_mod VARCHAR(50)," +
+                "autore_mod VARCHAR(50)," +
+                "copertina_mod VARCHAR(1000)" +
+                ")";
+        			
+        
+        try {
+            // Esegui la query di controllo
+            List<Map<String, Object>> tables = jdbcTemplateObject.queryForList(checkTableQuery);
+
+            // Se la tabella non esiste, crea la tabella
+            if (tables.isEmpty()) {
+                jdbcTemplateObject.execute(query);
+            } 
+        } catch (Exception e) {
+            // Gestione dell'errore
+            e.printStackTrace();
+        }
+        
+       
+    }
+
+    /**
      * Crea una nuova tabella chiamata "nomeLibreria" nel database 
      * se essa non esiste gia. La tabella ha 6 colonne: 
      * idLibreria, idLibro, TitoloLibro, genereLibro, autoreLibro, copertinaLibro.
@@ -315,6 +398,15 @@ public class ProdottoJDBCTemp {
        
     }
 
+    /**
+     * Crea una nuova tabella chiamata "storico_challange" nel database 
+     * se essa non esiste gia. La tabella ha 8 colonne: 
+     * id_challange, data, data_fine, nome_challange, condizione, nome_vincitore, punti, stato.
+     * La tabella e' utilizzata per contenere le informazioni relative alle sfide create 
+     * dagli utenti.
+     * 
+     * @author Alessandro Bugatti
+     */
     public void creaStoricoChallanger() {
   
 
@@ -385,9 +477,30 @@ public class ProdottoJDBCTemp {
 
 
 
+    /**
+     * Ritorna il libro con l'ID specificato.
+     * La funzione esegue una query per selezionare il libro
+     * con l'ID specificato e lo ritorna come oggetto Prodotto.
+     * @param idLibro l'ID del libro da selezionare
+     * @return l'oggetto Prodotto corrispondente al libro selezionato
+     */
     public Prodotto getLibroById(int idLibro) {
         String query = "SELECT * FROM libri WHERE id = ?";
         return jdbcTemplateObject.queryForObject(query, new BeanPropertyRowMapper<>(Prodotto.class), idLibro);
+    }
+
+    
+     
+    /**
+     * Ritorna il libro con l'ID specificato dal database.
+     * La funzione esegue una query per selezionare il libro
+     * con l'ID specificato e lo ritorna come oggetto Moderatore.
+     * @param idLibro l'ID del libro da selezionare
+     * @return l'oggetto Moderatore corrispondente al libro selezionato
+     */
+    public Moderatore getLibroModeratoreById(int idLibro) {
+        String query = "SELECT * FROM moderatore WHERE id = ?";
+        return jdbcTemplateObject.queryForObject(query, new BeanPropertyRowMapper<>(Moderatore.class), idLibro);
     }
 
     
@@ -401,6 +514,17 @@ public class ProdottoJDBCTemp {
      * @throws SQLException se si verifica un errore durante l'esecuzione della query
      */
 
+    /**
+     * Rimuove un libro dalla libreria specificata.
+     * La funzione esegue una query per eliminare il libro identificato da idLibro
+     * dalla tabella corrispondente al nome della libreria fornito.
+     * L'operazione di eliminazione viene eseguita utilizzando un JDBC Template.
+     * Se si verifica un errore durante l'esecuzione della query, viene
+     * sollevata un'eccezione di tipo SQLException.
+     * @param nomeLibreria il nome della tabella che rappresenta la libreria da cui rimuovere il libro
+     * @param idLibro l'ID del libro da rimuovere
+     * @throws SQLException se si verifica un errore durante l'esecuzione della query
+     */
     public void rimuoviLibroDaLibreria(String nomeLibreria, int idLibro) throws SQLException {
         String sql = "DELETE FROM " + nomeLibreria + " WHERE idLibro = ?";
         jdbcTemplateObject.update(sql, idLibro);
@@ -539,18 +663,51 @@ public class ProdottoJDBCTemp {
         jdbcTemplateObject.update(query, user.getUsername(), user.getEmail(), user.getPassword(), user.getNomeLibreria(), user.getPunteggio());
     }
 
+    /**
+     * Inserisce un nuovo partecipante alla challenge.
+     * La funzione riceve come parametri il nome della challenge, l'oggetto Challange che rappresenta il partecipante, la data di inizio, il nome del partecipante e il punteggio iniziale.
+     * La funzione esegue una query di inserimento per aggiungere il nuovo partecipante alla tabella della challenge.
+     * @param nomeChallange il nome della challenge
+     * @param challange l'oggetto Challange che rappresenta il partecipante
+     * @param dataInizio la data di inizio della challenge
+     * @param nomePartecipante il nome del partecipante
+     * @param punteggio il punteggio iniziale del partecipante
+     */
     public void insertUserCallange(String nomeChallange, Challange challange, LocalDate dataInizio,  String nomePartecipante, int punteggio) {
         
         String query = "INSERT INTO " + nomeChallange + " (data_inizio, nome_partecipante, punteggio) VALUES (?, ?, ?)";
         jdbcTemplateObject.update(query, challange.getDataInizio(), challange.getNomePartecipante(), challange.getPunteggio());
     }
 
+    /**
+     * Inserisce un nuovo storico della challenge.
+     * La funzione riceve come parametri l'oggetto Storico che rappresenta il nuovo storico, la data di inizio, la data di fine, il nome della challenge, la condizione, il nome del vincitore, il punteggio e lo stato.
+     * La funzione esegue una query di inserimento per aggiungere il nuovo storico alla tabella storico_challange.
+     * @param storico l'oggetto Storico che rappresenta il nuovo storico
+     * @param data la data di inizio della challenge
+     * @param dataFine la data di fine della challenge
+     * @param nomeChallange il nome della challenge
+     * @param condizione la condizione della challenge
+     * @param nomeVincitore il nome del vincitore
+     * @param punteggio il punteggio del vincitore
+     * @param stato lo stato della challenge
+     */
      public void insertStoricoCallange(Storico storico, LocalDate data, LocalDate dataFine,  String nomeChallange, String condizione, String nomeVincitore, int punteggio, int stato) {
         
         String query = "INSERT INTO storico_challange (data, data_fine, nome_challange, condizione, nome_vincitore, punti, stato) VALUES (?, ?, ?, ?, ?, ?, ?)";
         jdbcTemplateObject.update(query, storico.getData(), storico.getDataFine(), storico.getNomeChallange(), storico.getCondizione(), storico.getNomeVincitore(), storico.getPunti(), storico.getStato());
     }
 
+    /**
+     * Verifica se l'utente con il nome specificato partecipa alla challenge con il nome specificato.
+     * La funzione esegue una query di tipo SELECT per contare il numero di righe con il nome partecipante specificato
+     * nella tabella della challenge.
+     * Se il numero di righe è maggiore di zero, la funzione restituisce true, altrimenti restituisce false.
+     * Se si verifica un errore durante l'esecuzione della query, la funzione restituisce false per sicurezza.
+     * @param nomeChallange il nome della challenge
+     * @param nomeUtente il nome dell'utente
+     * @return true se l'utente partecipa, false altrimenti
+     */
     public boolean isUserPartecipante(String nomeChallange, String nomeUtente) {
     // Query che verifica se esiste una riga con quel nome partecipante nella tabella della challenge
     String query = "SELECT COUNT(*) FROM `" + nomeChallange + "` WHERE nome_partecipante = ?";
@@ -565,6 +722,17 @@ public class ProdottoJDBCTemp {
     }
 }
 
+    /**
+     * Aggiorna lo stato di una challenge.
+     * La funzione riceve come parametri l'id della challenge, il nome del vincitore, il punteggio e lo stato.
+     * La funzione esegue una query di UPDATE per aggiornare lo stato della challenge.
+     * Se la query fallisce, la funzione restituisce 0 per sicurezza.
+     * @param idChallange l'id della challenge
+     * @param NomeVincitore il nome del vincitore
+     * @param punti il punteggio del vincitore
+     * @param stato lo stato della challenge
+     * @return il numero di righe aggiornate
+     */
     public int updateStatoStorico(int idChallange, String NomeVincitore, int punti, int stato) {
         try {
             String query = "UPDATE storico_challange SET nome_vincitore = ?, punti = ?, stato = ? WHERE id_challange = ?";
@@ -575,6 +743,15 @@ public class ProdottoJDBCTemp {
         }
     }
 
+    /**
+     * Aggiorna le letture di un libro.
+     * La funzione riceve come parametri l'id del libro e il nuovo numero di letture.
+     * La funzione esegue una query di UPDATE per aggiornare le letture del libro.
+     * Se la query fallisce, la funzione restituisce 0 per sicurezza.
+     * @param idLibro l'id del libro
+     * @param letture il nuovo numero di letture
+     * @return il numero di righe aggiornate
+     */
     public int updateLettureLibro(int idLibro, int letture) {
         try {
             String query = "UPDATE libri SET letture = ? WHERE id = ?";
@@ -585,6 +762,15 @@ public class ProdottoJDBCTemp {
         }
     }
 
+    /**
+     * Aggiorna il punteggio dell'utente con username specificato.
+     * La funzione riceve come parametri il nome dell'utente e il nuovo punteggio.
+     * La funzione esegue una query di UPDATE per aggiornare il punteggio dell'utente.
+     * Se la query fallisce, la funzione restituisce 0 per sicurezza.
+     * @param username il nome dell'utente
+     * @param punteggio il nuovo punteggio dell'utente
+     * @return il numero di righe aggiornate
+     */
     public int updatePunteggioUser(String username, int punteggio) {
         try {
             String query = "UPDATE users SET punteggio = ? WHERE username = ?";
@@ -595,6 +781,16 @@ public class ProdottoJDBCTemp {
         }
     }
 
+    /**
+     * Aggiorna il punteggio di un partecipante a una challenge.
+     * La funzione riceve come parametri il nome della challenge, il nome del partecipante e il nuovo punteggio.
+     * La funzione esegue una query di UPDATE per aggiornare il punteggio del partecipante.
+     * Se la query fallisce, la funzione restituisce 0 per sicurezza.
+     * @param nomeChallange il nome della challenge
+     * @param nomePartecipante il nome del partecipante
+     * @param punteggio il nuovo punteggio del partecipante
+     * @return il numero di righe aggiornate
+     */
     public int updatePunteggioChallange(String nomeChallange, String nomePartecipante, int punteggio) {
         try {
             String query = "UPDATE " + nomeChallange + " SET punteggio = ? WHERE nome_partecipante = ?";
@@ -604,7 +800,88 @@ public class ProdottoJDBCTemp {
             return 0;
         }
     }
+
+    /**
+     * Elimina il libro con l'id specificato.
+     * La funzione esegue una query di DELETE per eliminare il libro.
+     * Se la query fallisce, la funzione restituisce 0 per sicurezza.
+     * @param idLibro l'id del libro da eliminare
+     * @return il numero di righe eliminate
+     */
+    public int eliminaModLibro(int idLibro) {
+        try {
+            String query = "DELETE FROM libri WHERE id = ?";
+            return jdbcTemplateObject.update(query, idLibro);
+        } catch (Exception e) {
+            // Gestione dell'errore
+            return 0;
+        }
+    }
+
+    /**
+     * Elimina il libro con l'id specificato dalla tabella moderatore.
+     * La funzione esegue una query di DELETE per eliminare il libro.
+     * Se la query fallisce, la funzione restituisce 0 per sicurezza.
+     * @param idLibro l'id del libro da eliminare
+     * @return il numero di righe eliminate
+     */
+    public int eliminaLibroDaTabMod(int idLibro) {
+        try {
+            String query = "DELETE FROM moderatore WHERE id = ?";
+            return jdbcTemplateObject.update(query, idLibro);
+        } catch (Exception e) {
+            // Gestione dell'errore
+            return 0;
+        }
+    }
     
+    /**
+     * Crea un nuovo libro nel database.
+     * La funzione inserisce un nuovo record nella tabella "libri"
+     * utilizzando i dati forniti dall'oggetto Prodotto.
+     * 
+     * @param libro l'oggetto Prodotto contenente i dati del libro da inserire
+     */
+
+    public void creaLibro(Prodotto libro) {
+        
+        String query = "INSERT INTO libri (titolo, genere, autore, letture, copertina) VALUES (?, ?, ?, ?, ?)";
+        jdbcTemplateObject.update(query, libro.getTitolo(), libro.getGenere(), libro.getAutore(), libro.getLetture(), libro.getCopertina());
+    }
+
+    /**
+     * Crea un nuovo libro nel database moderatore.
+     * La funzione inserisce un nuovo record nella tabella "moderatore"
+     * utilizzando i dati forniti dall'oggetto Moderatore.
+     * 
+     * @param libro l'oggetto Moderatore contenente i dati del libro da inserire
+     */
+     public void creaLibroModeratore(Moderatore libro) {
+        
+        String query = "INSERT INTO moderatore (user_mod, titolo_mod, genere_mod, autore_mod, copertina_mod) VALUES (?, ?, ?, ?, ?)";
+        jdbcTemplateObject.update(query, libro.getUserMod(), libro.getTitoloMod(), libro.getGenereMod(), libro.getAutoreMod(), libro.getCopertinaMod());
+    }
+
+    /**
+     * Elimina una challenge dal database.
+     * La funzione rimuove il record associato al nome della challenge specificata
+     * dalla tabella "storico_challange" e elimina la tabella con il nome della challenge.
+     * 
+     * @param nomeChallange il nome della challenge da eliminare
+     * @throws SQLException se si verifica un errore durante l'esecuzione delle query
+     */
+
+      public void adminEliminaChallange(String nomeChallange) throws SQLException {
+        
+        // Elimina l'utente con l'ID specificato
+        String sql = "DELETE FROM storico_challange WHERE nome_challange = ?";
+        jdbcTemplateObject.update(sql, nomeChallange);
+        // Elimina la tabella con il nome specificato
+        String dropTableSql = "DROP TABLE " + nomeChallange;
+
+        jdbcTemplateObject.execute(dropTableSql);
+    }
+
     // Metodo per eseguire query DDL  
     /**
      * Esegue una query DDL (Data Definition Language) sul database.
