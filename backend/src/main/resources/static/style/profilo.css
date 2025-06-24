@@ -110,7 +110,7 @@ body {
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
     margin-top: 80px; /* Altezza dell'header circa (15px top/bottom padding + altezza font) */
     position: fixed;
-    top: 45px;
+    top: 40px;
     left: 0;
     z-index: 15;
     border-bottom-left-radius: 10px;

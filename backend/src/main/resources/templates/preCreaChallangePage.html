@@ -65,6 +65,7 @@
             <option value="nessuna">Nessuna</option>
             <option value="autore">Autore</option>
             <option value="genere">Genere</option>
+            <input type="hidden" id="sceltaHidden" name="scelta" value="nessuna" />
         </select>
     </div>
 
@@ -107,16 +108,43 @@
         const condizione = document.getElementById("condizioneSelect").value;
         const autoreDiv = document.getElementById("autoreDiv");
         const genereDiv = document.getElementById("genereDiv");
+        const sceltaHidden = document.getElementById("sceltaHidden");
+        const autoreSelect = document.getElementById("autoreSelect");
+        const genereSelect = document.getElementById("genereSelect");
 
-        autoreDiv.style.display = (condizione === "autore") ? "block" : "none";
-        genereDiv.style.display = (condizione === "genere") ? "block" : "none";
+        if (condizione === "autore") {
+            autoreDiv.style.display = "block";
+            genereDiv.style.display = "none";
+
+            autoreSelect.disabled = false;
+            genereSelect.disabled = true;
+            sceltaHidden.disabled = true;
+        } else if (condizione === "genere") {
+            autoreDiv.style.display = "none";
+            genereDiv.style.display = "block";
+
+            autoreSelect.disabled = true;
+            genereSelect.disabled = false;
+            sceltaHidden.disabled = true;
+        } else {
+            autoreDiv.style.display = "none";
+            genereDiv.style.display = "none";
+
+            autoreSelect.disabled = true;
+            genereSelect.disabled = true;
+            sceltaHidden.disabled = false;
+            sceltaHidden.value = "nessuna";
+        }
     }
 
     window.onload = function () {
-        aggiornaVisibilitaCondizione();
+      aggiornaVisibilitaCondizione();
+
+        const radioButtons = document.querySelectorAll('input[name="condizione"]');
+        radioButtons.forEach(rb => rb.addEventListener('change', aggiornaVisibilitaCondizione));
 
         document.querySelector('form').addEventListener('submit', function (e) {
-            const condizione = document.getElementById("condizioneSelect").value;
+            const condizione = document.querySelector("condizioneSelect").value;
             const autoreSelect = document.getElementById("autoreSelect");
             const genereSelect = document.getElementById("genereSelect");
 
@@ -132,6 +160,7 @@
         });
     }
 </script>
+
 </body>
 </html>
 
