@@ -46,17 +46,18 @@
 
 
     <div class="libreria-info-container">
+    <div style="justify-items:center">
     <h2>Proponi libro all'amministratore</h2>
     <form th:action="@{/proponiLibro}" method="get">
         <button class="details-button">Aggiungi Libro</button>
     </form>
-    
-    <h3>Libri nella tua Libreria</h3>
+    </div>
+    <h1 style="text-align:center">Libri nella tua Libreria</h1>
 
     <div class="card-container-grid">
         <div class="book-card" th:each="libro : ${listaLibrerie}">
             <div><h4><strong><span class="title-name" th:text="${libro.titoloLibro}">Titolo</span></strong></h4></div>
-            <div class="card-row">
+            <div>
                 <img th:src="${libro.copertinaLibro}" alt="Copertina" class="book-cover" />
             </div>
             <div class="card-row"><strong>Genere:</strong> <span th:text="${libro.genereLibro}">Genere</span></div>

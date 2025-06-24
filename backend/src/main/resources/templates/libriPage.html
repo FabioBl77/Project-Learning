@@ -3,69 +3,37 @@
 <head>
     <title>Libri disponibili</title>
     <meta charset="UTF-8">
-
+    <link rel="stylesheet" href="style/profilo.css">
     <!-- CSS interno -->
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f4f4f4;
-            margin: 0;
-            padding: 0;
-        }
 
-        nav {
-            background-color: #007bff;
-            padding: 10px;
-            text-align: left;
-        }
+    h1 {
+        text-align: center;
+        color:  #007bff;
+    }
 
-        nav form {
-            display: inline;
-        }
+.card-contenitore {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 30px;
 
-        nav button {
-            background: none;
-            border: none;
-            color: white;
-            font-size: 16px;
-            margin-right: 20px;
-            cursor: pointer;
-        }
+    width: 90%;
+    margin: 0 auto;
+    
+    padding: 20px;
+    background-color: rgba(255, 255, 255, 0.85);
+    border-radius: 15px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+}
 
-        .header {
-            text-align: right;
-            padding: 10px 20px;
-        }
-
-        .logout-btn {
-            background-color: #dc3545;
-            color: white;
-            border: none;
-            padding: 8px 12px;
-            border-radius: 5px;
-            cursor: pointer;
-        }
-
-        h1 {
-            text-align: center;
-            margin-top: 20px;
-            color: #333;
-        }
-
-        .card-container {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 30px;
-            padding: 30px;
-        }
-
-        .card {
+.card {
     width: 300px;
     background-color: white;
     border: 1px solid #ddd;
     border-radius: 10px;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
     overflow: hidden;
     display: flex;
     flex-direction: column;
@@ -80,75 +48,98 @@
 }
 
 
-        .card-body {
-    padding: 10px;
+.card-body {
+    padding: 5px;
     width: 100%;
 }
 
 .card-title {
     font-size: 18px;
-    margin-bottom: 6px;
+    margin-bottom: 5px;
     color: #007bff;
     text-align: center;
 }
 
 .card-text {
     font-size: 14px;
-    margin: 4px 0;
+    margin: 2px 0;
     color: #333;
     text-align: center;
 }
 
 
         .card-btn {
+            width: 100%;
             margin-top: 15px;
             padding: 10px 16px;
-            background-color: #28a745;
+            background-color: #AEC6CF;
             color: white;
             border: none;
-            border-radius: 6px;
+            border-radius: 10px;
             font-size: 16px;
             cursor: pointer;
         }
 
         .card-btn:hover {
-            background-color: #218838;
+            border: 1px solid #AEC6CF;
+            background-color:  #007bff;
+            color: #AEC6CF;
         }
     </style>
 </head>
 <body>
+<div class="vice-capo">
+        <div class="header-main">
 
-<nav>
-    <form th:action="@{/}" method="get">
-        <button type="submit">Home</button>
-    </form>
-    <form th:action="@{/preProfilo}" method="get">
-        <button type="submit">Profilo</button>
-    </form>
-    <form th:action="@{/preChallenge}" method="get">
-        <button type="submit">Challenge</button>
-    </form>
-</nav>
+    <a th:href="@{/}">
+    <img src="/img/logo.jpg" alt="Logo Home" class="logo-button" />
+    </a>
+        <div class="profile-info-header">
+            
+            <h1 id="usernameDisplay" th:text="${userLoggato.username}">Username</h1><p id="userScore" th:text="'Punteggio: ' + ${userLoggato.punteggio} + ' punti'">Punteggio: 1250 punti</p>
+        </div>
+        
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" id="logoutBtn" class="header-button logout-button">Esci</button>
+        </form>
+        
+    </div>
 
-<div class="header">
-    <form th:action="@{/logout}" method="post">
-        <button type="submit" class="logout-btn">Logout</button>
-    </form>
-</div>
+    <nav class="main-menu">
+        <form th:action="@{/preProfilo}" method="get" style="display: inline;">
+        <button type="submit" id="profileBtn" class="menu-button">
+        Profilo
+        </button>
+        </form>
 
+        <form th:action="@{/libri}" method="get" style="display: inline;">
+            <button type="submit" id="profileBtn" class="menu-button">
+            Libri
+        </button>
+        </form>
+
+        <form th:action="@{/preChallenge}" method="get" style="display: inline;">
+        <button type="submit" id="challengeBtn" class="menu-button">
+        Challenge
+        </button>
+        </form>
+
+    </nav>
+<div class="libreria-info-container">
 <h1>Libri disponibili</h1>
 
-<div style="text-align: center; margin-top: 20px;">
-    <form th:action="@{/libri}" method="get"
-          style="display: inline-block; background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1);">
+<div >
+    <p style="text-align: center">Filtra per titolo, autore o genere</p>
+    <form class="filter-menu" th:action="@{/libri}" method="get">
+          
         <input type="text" name="titolo" placeholder="Titolo"
-               th:value="${param.titolo}" style="margin-right: 10px; padding: 5px;">
+               th:value="${param.titolo}" style="margin-right: 5px; padding: 5px; border-radius: 10px;">
         <input type="text" name="autore" placeholder="Autore"
-               th:value="${param.autore}" style="margin-right: 10px; padding: 5px;">
+               th:value="${param.autore}" style="margin-right: 5px; padding: 5px; border-radius: 10px;">
         <input type="text" name="genere" placeholder="Genere"
-               th:value="${param.genere}" style="margin-right: 10px; padding: 5px;">
+               th:value="${param.genere}" style="margin-right: 5px; padding: 5px; border-radius: 10px;">
         <button type="submit"
-                style="padding: 6px 12px; background-color: #007bff; color: white; border: none; border-radius: 5px;">
+                class="details-button">
             Filtra
         </button>
     </form>
@@ -156,7 +147,7 @@
 
 
 <!-- Card per ogni libro -->
-<div class="card-container">
+<div class="card-contenitore">
     <div class="card" th:each="libro : ${listaLibri}">
         <img th:src="${libro.copertina}" alt="Copertina libro">
 
@@ -173,6 +164,6 @@
         </div>
     </div>
 </div>
-
+</div>
 </body>
 </html>

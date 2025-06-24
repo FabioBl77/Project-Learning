@@ -195,6 +195,13 @@ public class MyController {
         prodottoJDBCTemp.createUser(user, username, email, password, punteggio);
         
         prodottoJDBCTemp.creaLibreriaUser(user.getNomeLibreria()); // crea la tabella libreria per l'utente nell'sql
+        List<Prodotto> listProdotto = prodottoJDBCTemp.ritornaProdotto();
+        List<Prodotto> topLibri = listProdotto.stream()
+                .sorted((p1, p2) -> Integer.compare(p2.getLetture(), p1.getLetture()))
+                .limit(3)
+                .collect(Collectors.toList());
+
+        model.addAttribute("topLibri", topLibri);
         session.setAttribute("userLoggato", user);  // memorizza l'utente in sessione come utente
         model.addAttribute("userLoggato", user);        
         return "vetrinaLogin";
@@ -347,11 +354,12 @@ public class MyController {
             @RequestParam(required = false) String titolo,
             @RequestParam(required = false) String autore,
             @RequestParam(required = false) String genere,
-            Model model) {
+            Model model,
+            HttpSession session) {
 
         // Recupera tutti i libri dal database
         ArrayList<Prodotto> listaLibri = prodottoJDBCTemp.ritornaProdotto();
-
+        User userLoggato = (User) session.getAttribute("userLoggato");
         // Applica i filtri se presenti
         List<Prodotto> filtrati = listaLibri.stream()
             .filter(libro -> titolo == null || titolo.isBlank() || libro.getTitolo().toLowerCase().contains(titolo.toLowerCase()))
@@ -360,6 +368,8 @@ public class MyController {
             .collect(Collectors.toList());
 
         model.addAttribute("listaLibri", filtrati);
+        model.addAttribute("userLoggato", userLoggato);
+
         return "libriPage";
     }
 
@@ -558,6 +568,9 @@ public String getMethodName(Model model, HttpSession session) {
      */
     @GetMapping("/preChallenge")
     public String getPreCreaChallenge(Model model, HttpSession session) {
+        User userLoggato = (User) session.getAttribute("userLoggato");
+
+        model.addAttribute("userLoggato", userLoggato);
         return "preChallengePage";
     }
 
@@ -957,16 +970,16 @@ public String getLeggiLibro(Model model, HttpSession session, @RequestParam("idL
      */
     @PostMapping("adminEliminazioneConfermata")
     public String getAdminEliminazioneConfermata(Model model, HttpSession session, @RequestParam("nomeLibreria") String nomeLibreria) {
-        User userLoggato = (User) session.getAttribute("userLoggato");
-        
         try {
             prodottoJDBCTemp.eliminaUser(nomeLibreria);
         } catch (SQLException e) {
             e.printStackTrace();
         }
-        
-        session.invalidate();
-        return "redirect:/adminUsers";
+        User userLoggato = (User) session.getAttribute("userLoggato");
+        List<User> listaUsers = prodottoJDBCTemp.ritornaUsers();
+        model.addAttribute("userLoggato", userLoggato);
+        model.addAttribute("listaUsers", listaUsers);
+        return "adminUsersPage";
     }
     
 

@@ -45,7 +45,7 @@
 
     </nav>
 
-   <div class="libreria-info-container">
+   <div class="contenitore-principale">
         
     <h1 class="title-pink" th:text="${libro.titolo}">Titolo Libro</h1>
 
@@ -54,12 +54,13 @@
     <div class="info">
         <p class="card-row"><strong>Autore:</strong> <span th:text="${libro.autore}">Autore</span></p>
         <p class="card-row"><strong>Genere:</strong> <span th:text="${libro.genere}">Genere</span></p>
+        <p class="card-row"><strong>Letture:</strong> <span th:text="${libro.letture}">0</span></p>
     </div>
 
-    <div class="letture">
-        <p class="card-row"><strong>Letture totali:</strong> <span th:text="${libro.letture}">0</span></p>
+    
+        
        
-    </div>
+    
     <form th:action="@{/confermaLibroLetto}" method="post">
         <input type="hidden" name="idLibro" th:value="${libro.id}">
         <button type="submit" class="standard-button">Conferma Lettura</button>
